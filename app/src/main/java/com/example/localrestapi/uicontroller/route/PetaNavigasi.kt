@@ -6,7 +6,10 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import com.example.localrestapi.uicontroller.view.EntrySiswaScreen
+import com.example.localrestapi.uicontroller.view.DetailSiswaScreen
 import com.example.localrestapi.uicontroller.view.HomeScreen
 
 @Composable
@@ -31,7 +34,19 @@ fun HostNavigasi(
             HomeScreen(
                 navigateToItemEntry = {
                     navController.navigate(DestinasiEntry.route)
-                }
+                },
+                navigateToDetail = { id -> navController.navigate(DestinasiDetail.createRoute(id)) }
+            )
+        }
+        composable(
+            route = DestinasiDetail.route,
+            arguments = listOf(navArgument(DestinasiDetail.idArg) { type = NavType.IntType })
+        ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getInt(DestinasiDetail.idArg) ?: return@composable
+            DetailSiswaScreen(
+                id = id,
+                navigateBack = { navController.popBackStack() },
+                navigateToEdit = { editId -> navController.navigate(DestinasiEdit.createRoute(editId)) }
             )
         }
         composable(DestinasiEntry.route) {
