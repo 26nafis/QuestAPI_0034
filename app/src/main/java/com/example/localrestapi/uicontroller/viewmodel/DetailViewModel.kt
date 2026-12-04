@@ -26,4 +26,16 @@ class DetailViewModel(private val repository: RepositoryDataSiswa) : ViewModel()
             finally { loading = false }
         }
     }
+
+    suspend fun hapusSiswa(id: Int): Boolean {
+        return try {
+            val response = repository.deleteDataSiswa(id)
+            if (response.isSuccessful) siswa = null
+            else error = "Gagal menghapus data (${response.code()})"
+            response.isSuccessful
+        } catch (e: Exception) {
+            error = e.message ?: "Gagal menghapus data"
+            false
+        }
+    }
 }

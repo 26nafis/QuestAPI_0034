@@ -9,6 +9,14 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -23,7 +31,25 @@ fun DetailSiswaScreen(
     modifier: Modifier = Modifier,
     viewModel: DetailViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
+    val scope = rememberCoroutineScope()
+    var tampilDialogHapus by remember { mutableStateOf(false) }
     LaunchedEffect(id) { viewModel.load(id) }
+    if (tampilDialogHapus) {
+        AlertDialog(
+            onDismissRequest = { tampilDialogHapus = false },
+            title = { Text("Perhatian!") },
+            text = { Text("Apakah yakin akan menghapus data ini?") },
+            confirmButton = {
+                TextButton(onClick = {
+                    tampilDialogHapus = false
+                    scope.launch { if (viewModel.hapusSiswa(id)) navigateBack() }
+                }) { Text("Ya") }
+            },
+            dismissButton = {
+                TextButton(onClick = { tampilDialogHapus = false }) { Text("Tidak") }
+            }
+        )
+    }
     Column(
         modifier = modifier.padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -38,6 +64,9 @@ fun DetailSiswaScreen(
                 Text(siswa.telpon)
                 Button(onClick = { navigateToEdit(siswa.id) }, modifier = Modifier.fillMaxWidth()) {
                     Text("Edit")
+                }
+                Button(onClick = { tampilDialogHapus = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Hapus")
                 }
                 Button(onClick = navigateBack, modifier = Modifier.fillMaxWidth()) {
                     Text("Kembali")
