@@ -10,6 +10,7 @@ import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import com.example.localrestapi.uicontroller.view.EntrySiswaScreen
 import com.example.localrestapi.uicontroller.view.DetailSiswaScreen
+import com.example.localrestapi.uicontroller.view.EditSiswaScreen
 import com.example.localrestapi.uicontroller.view.HomeScreen
 
 @Composable
@@ -48,6 +49,13 @@ fun HostNavigasi(
                 navigateBack = { navController.popBackStack() },
                 navigateToEdit = { editId -> navController.navigate(DestinasiEdit.createRoute(editId)) }
             )
+        }
+        composable(
+            route = DestinasiEdit.route,
+            arguments = listOf(navArgument(DestinasiEdit.idArg) { type = NavType.IntType })
+        ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getInt(DestinasiEdit.idArg) ?: return@composable
+            EditSiswaScreen(id = id, navigateBack = { navController.popBackStack() })
         }
         composable(DestinasiEntry.route) {
             EntrySiswaScreen(
